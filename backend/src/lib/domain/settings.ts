@@ -58,3 +58,9 @@ export async function streamExists(id: string, activeOnly = true) {
   const [s] = await db.select().from(schema.streams).where(eq(schema.streams.id, id));
   return Boolean(s && (!activeOnly || s.active));
 }
+
+/** Stream for learners who haven't picked one yet: the first visible stream. */
+export async function defaultStreamId() {
+  const [first] = await getStreams({ activeOnly: true });
+  return first?.id ?? "cs";
+}

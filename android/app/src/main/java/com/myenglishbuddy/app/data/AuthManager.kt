@@ -1,7 +1,11 @@
 package com.myenglishbuddy.app.data
 
 import android.content.Context
+import com.myenglishbuddy.app.ui.theme.StreamRegistry
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -28,18 +32,23 @@ class AuthManager(context: Context, private val repo: Repository, private val se
     /** Loads streams and pricing (public) so onboarding can show them. */
     suspend fun loadCatalog() {
         runCatching { repo.catalog() }.onSuccess {
-            com.myenglishbuddy.app.ui.theme.StreamRegistry.update(it.streams, it.pricing)
+            StreamRegistry.update(it.streams, it.pricing)
         }
     }
 
-    suspend fun load() {
-        loadCatalog()
-        if (!session.hasSession) { _state.value = AuthState.SignedOut; return }
+    suspend fun load(): Unit = coroutineScope {
+        // Streams load alongside sign-in so a slow network doesn't hold the splash screen.
+        launch { loadCatalog() }
+        if (!session.hasSession) { _state.value = AuthState.SignedOut; return@coroutineScope }
         _state.value = AuthState.Loading
         _state.value = try {
             AuthState.SignedIn(repo.me())
         } catch (e: ApiException) {
             if (e.status == 401) { session.clear(); AuthState.SignedOut } else AuthState.Failed(e.message ?: "Error")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AuthState.Failed("Something went wrong. Please try again.")
         }
     }
 

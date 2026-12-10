@@ -1,3 +1,4 @@
+import { defaultStreamId } from "@/lib/domain/settings";
 import { and, count, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { route, requireUser, HttpError } from "@/lib/api";
@@ -13,7 +14,7 @@ export const GET = route(async (req, ctx: { params: Promise<{ level: string }> }
   const level = Number((await ctx.params).level);
   if (!Number.isInteger(level) || level < 1 || level > 10) throw new HttpError(400, "Invalid level", "invalid_input");
   const profile = await ensureProfile(user.id);
-  const streamId = profile.streamId ?? "cs";
+  const streamId = profile.streamId ?? (await defaultStreamId());
 
   const { states } = await levelStates(user.id, "reading");
   const st = states[level - 1];

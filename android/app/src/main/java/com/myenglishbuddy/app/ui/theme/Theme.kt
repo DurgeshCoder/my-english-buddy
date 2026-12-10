@@ -3,6 +3,7 @@ package com.myenglishbuddy.app.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Apartment
 import androidx.compose.material.icons.rounded.Biotech
 import androidx.compose.material.icons.rounded.Bolt
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material.icons.rounded.MedicalServices
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Public
@@ -100,7 +100,7 @@ fun streamIconFor(key: String?): ImageVector = when (key) {
     "palette" -> Icons.Rounded.Palette
     "calculator" -> Icons.Rounded.Calculate
     "plane" -> Icons.Rounded.Flight
-    "book" -> Icons.Rounded.MenuBook
+    "book" -> Icons.AutoMirrored.Rounded.MenuBook
     else -> Icons.Rounded.School
 }
 

@@ -48,7 +48,7 @@ export const env = {
   // ---- OpenAI ----
   get openaiKey() { return read("OPENAI_API_KEY"); },
   get openaiModel() { return read("OPENAI_MODEL", "gpt-4o-mini"); },
-  get openaiTranscribeModel() { return read("OPENAI_TRANSCRIBE_MODEL", "gpt-4o-mini-transcribe"); },
+  get openaiTranscribeModel() { return read("OPENAI_TRANSCRIBE_MODEL", "gpt-transcribe"); },
 
   // Free levels, unlock-all, prices and recordings are admin settings now (lib/domain/settings.ts);
   // FREE_LEVELS / UNLOCK_ALL_LEVELS / STORE_RECORDINGS in .env are only the starting defaults.

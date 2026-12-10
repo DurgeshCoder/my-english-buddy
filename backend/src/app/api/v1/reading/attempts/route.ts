@@ -1,3 +1,4 @@
+import { defaultStreamId } from "@/lib/domain/settings";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
@@ -14,7 +15,7 @@ export const POST = route(async (req) => {
   const { level } = Body.parse(await req.json());
   if (!(await canOpen(user.id, "reading", level))) throw new HttpError(403, "This level is locked", "locked");
   const profile = await ensureProfile(user.id);
-  const streamId = profile.streamId ?? "cs";
+  const streamId = profile.streamId ?? (await defaultStreamId());
   const passage = (await publishedPassages(streamId)).get(level);
   if (!passage) throw new HttpError(404, "No passage for this level yet", "no_passage");
   const [attempt] = await db.insert(schema.readingAttempts)

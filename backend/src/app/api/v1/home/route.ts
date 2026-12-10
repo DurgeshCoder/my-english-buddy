@@ -1,3 +1,4 @@
+import { defaultStreamId } from "@/lib/domain/settings";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { route, requireUser } from "@/lib/api";
@@ -9,7 +10,7 @@ import { catalog, passageStats, publishedPassages, sampleSentence } from "@/lib/
 export const GET = route(async (req) => {
   const user = await requireUser(req);
   const profile = await ensureProfile(user.id);
-  const streamId = profile.streamId ?? "cs";
+  const streamId = profile.streamId ?? (await defaultStreamId());
   const [{ streams, levels, pricing }, reading, speaking, passages] = await Promise.all([
     catalog(),
     levelStates(user.id, "reading"),
