@@ -43,7 +43,7 @@ export function PassageForm(p: Props) {
         </div>
       </div>
       {p.canEdit && (
-        <div className="flex flex-wrap items-end gap-3 rounded-xl bg-primary/10 p-4">
+        <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-muted/40 p-4">
           <div className="min-w-64 flex-1"><label className={label}>AI draft — optional topic</label>
             <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. How a compiler works" className={input} /></div>
           <button type="button" disabled={pending} className={btnSecondary}

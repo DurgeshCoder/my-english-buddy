@@ -17,7 +17,7 @@ export default async function FunnelPage({ searchParams }: { searchParams: Promi
       <PageHeader title="Level funnel" subtitle="How many learners reach and pass each level, and where they drop off." />
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         {(["reading", "speaking"] as const).map((t) => (
-          <Link key={t} href={link(t, stream)} className={`rounded-full px-3 py-1 capitalize ${track === t ? "bg-primary text-white" : "bg-card border border-border"}`}>{t}</Link>
+          <Link key={t} href={link(t, stream)} className={`rounded-full px-3 py-1 capitalize ${track === t ? "bg-primary text-primary-foreground" : "bg-card border border-border"}`}>{t}</Link>
         ))}
         <span className="mx-2 text-muted-foreground/40">|</span>
         <Link href={link(track)} className={`rounded-full px-3 py-1 text-sm transition-colors ${!stream ? "bg-foreground text-background" : "bg-card border border-border"}`}>All streams</Link>

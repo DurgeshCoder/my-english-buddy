@@ -104,11 +104,11 @@ fun ProfileScreen(onChangeStream: () -> Unit, onSaveProgress: () -> Unit) {
                 }
             }
             if (me.user.isGuest) item {
-                Card(onClick = onSaveProgress, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4E0))) {
+                Card(onClick = onSaveProgress, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = AppColors.AccentSoft)) {
                     ListItem(
                         headlineContent = { Text("Save your progress", fontWeight = FontWeight.ExtraBold) },
                         supportingContent = { Text("Sign in so your levels and streak are never lost.") },
-                        leadingContent = { Icon(Icons.Rounded.CloudUpload, null, tint = Color(0xFFB45F00)) },
+                        leadingContent = { Icon(Icons.Rounded.CloudUpload, null, tint = AppColors.AccentText) },
                         trailingContent = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null) },
                         colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = Color.Transparent),
                     )
@@ -145,6 +145,11 @@ fun ProfileScreen(onChangeStream: () -> Unit, onSaveProgress: () -> Unit) {
                         },
                     )
                 }
+            }
+            item {
+                Text("Appearance", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(8.dp))
+                AppearanceCard()
             }
             item {
                 Text("Level progress", style = MaterialTheme.typography.titleMedium)

@@ -5,9 +5,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeft, BookOpenText, Loader2, Mail, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
-import { Aurora } from "@/components/bits/aurora";
-import { BlurText } from "@/components/bits/blur-text";
-import { ShinyText } from "@/components/bits/shiny-text";
 
 /** Calls the Neon Auth proxy (/api/auth/*); returns an error message or null. */
 async function authPost(path: string, body: unknown): Promise<string | null> {
@@ -44,25 +41,25 @@ function LoginForm() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-6">
-      <Aurora />
+      <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       <motion.div
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full max-w-sm rounded-2xl border bg-card/80 p-8 shadow-xl backdrop-blur-xl"
+        className="relative w-full max-w-sm rounded-xl border bg-card p-8 shadow-sm"
       >
         <div className="mb-7 flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-fuchsia-500 text-white shadow-md">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-brand text-white">
             <BookOpenText className="size-6" />
           </div>
           <div>
-            <div className="font-semibold"><ShinyText text="My English Buddy" /></div>
+            <div className="font-semibold">My English Buddy</div>
             <div className="text-xs text-muted-foreground">Admin dashboard</div>
           </div>
         </div>
 
         <h1 className="mb-1 text-xl font-semibold tracking-tight">
-          <BlurText text={step === "email" ? "Welcome back" : "Check your email"} key={step} />
+          {step === "email" ? "Welcome back" : "Check your email"}
         </h1>
         <p className="mb-6 text-sm text-muted-foreground">
           {step === "email" ? "Sign in with a one-time code. No password needed." : <>We sent a 6-digit code to <b className="text-foreground">{email}</b>.</>}

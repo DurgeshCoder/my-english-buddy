@@ -49,6 +49,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -196,7 +198,13 @@ private fun HeroCard(h: HomeResponse, streamId: String, onRead: () -> Unit, onSp
     val goal = h.today.goal.coerceAtLeast(1)
     Column(
         Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(AppColors.Brand, lerp(AppColors.Brand, accent, 0.5f)))).padding(20.dp),
+            .background(Brush.linearGradient(listOf(AppColors.Brand, lerp(AppColors.Brand, accent, 0.5f))))
+            .drawBehind {
+                // Two soft circles give the card depth without an image.
+                drawCircle(Color.White.copy(alpha = 0.08f), radius = size.height * 0.75f, center = Offset(size.width * 0.95f, -size.height * 0.1f))
+                drawCircle(Color.White.copy(alpha = 0.05f), radius = size.height * 0.5f, center = Offset(size.width * 0.1f, size.height * 1.05f))
+            }
+            .padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

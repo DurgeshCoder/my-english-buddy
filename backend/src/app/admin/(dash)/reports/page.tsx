@@ -15,7 +15,7 @@ export default function ReportsPage() {
         {REPORTS.map((r) => (
           <Card key={r.kind} title={r.title}>
             <p className="mb-4 text-sm text-muted-foreground">{r.text}</p>
-            <a href={`/api/admin/reports/${r.kind}`} className="inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90">Download CSV</a>
+            <a href={`/api/admin/reports/${r.kind}`} className="inline-flex rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Download CSV</a>
           </Card>
         ))}
       </div>

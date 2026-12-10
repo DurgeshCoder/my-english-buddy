@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Card with a soft light that follows the cursor (React Bits "SpotlightCard" style). */
-export function SpotlightCard({ children, className, color = "oklch(0.6 0.2 280 / 0.14)" }: { children: ReactNode; className?: string; color?: string }) {
+export function SpotlightCard({ children, className, color = "color-mix(in oklch, var(--foreground) 5%, transparent)" }: { children: ReactNode; className?: string; color?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   return (
     <div

@@ -13,7 +13,7 @@ export const badgeVariants = cva(
         success: "border-transparent bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
         warning: "border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-400",
         danger: "border-transparent bg-rose-500/12 text-rose-700 dark:text-rose-400",
-        info: "border-transparent bg-primary/10 text-primary",
+        info: "border-transparent bg-brand/12 text-brand",
       },
     },
     defaultVariants: { variant: "secondary" },

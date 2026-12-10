@@ -3,6 +3,6 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">@color/surface</item>
     </style>
-    <color name="surface">#F6F5FF</color>
+    <color name="surface">#F6F6F8</color>
     <color name="brand">#5B4BF5</color>
 </resources>

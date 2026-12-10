@@ -336,7 +336,7 @@ private fun LockedLevel(info: SpeakingLevel, onUnlock: () -> Unit) {
 private fun CoachCard(prompt: String, goal: String, onHear: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFEDEBFF), Color(0xFFF9F8FF)))).padding(16.dp),
+            .background(Brush.linearGradient(listOf(AppColors.BrandSoft, AppColors.Card))).padding(16.dp),
     ) {
         Buddy(54.dp, animate = false)
         Spacer(Modifier.width(12.dp))

@@ -12,7 +12,6 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ShinyText } from "@/components/bits/shiny-text";
 
 const GROUPS = [
   {
@@ -49,11 +48,11 @@ const GROUPS = [
 function Brand() {
   return (
     <div className="flex items-center gap-3 px-2">
-      <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-fuchsia-500 text-white shadow-sm">
+      <div className="flex size-8 items-center justify-center rounded-lg bg-brand text-white">
         <BookOpenText className="size-5" />
       </div>
       <div className="leading-tight">
-        <div className="text-sm font-semibold"><ShinyText text="My English Buddy" /></div>
+        <div className="text-sm font-semibold">My English Buddy</div>
         <div className="text-xs text-muted-foreground">Admin</div>
       </div>
     </div>
@@ -75,9 +74,9 @@ function NavLinks({ role, onNavigate }: { role: string; onNavigate?: () => void 
                 <Link key={n.href} href={n.href} onClick={onNavigate}
                   className={cn(
                     "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                    active ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                    active ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                   )}>
-                  {active && <span className="absolute inset-y-1.5 left-0 w-1 rounded-full bg-primary" />}
+                  {active && <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-brand" />}
                   <Icon className="size-4" />
                   {n.label}
                 </Link>

@@ -1,6 +1,5 @@
 package com.myenglishbuddy.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -33,6 +32,8 @@ import androidx.compose.runtime.setValue
 import com.myenglishbuddy.app.data.Pricing
 import com.myenglishbuddy.app.data.StreamDto
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -40,20 +41,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Design tokens from the PRD's "Design and UI" section. */
+/**
+ * Colour tokens. They follow the learner's theme (light/dark, accent, pure black), so use them
+ * instead of fixed colours. Reads are Compose state, so screens and Canvas drawing update live.
+ */
 object AppColors {
-    val Brand = Color(0xFF5B4BF5)
-    val BrandDark = Color(0xFF3F31C9)
-    val Accent = Color(0xFFFFB020)
-    val Correct = Color(0xFF22B07D)
-    val Practise = Color(0xFFFF6B5E) // coral, not harsh red
-    val PractiseText = Color(0xFFC2410C)
-    val PractiseBg = Color(0xFFFFE9E6)
-    val Progress = Color(0xFFFFA928)
-    val Locked = Color(0xFFB8BCCB)
-    val Ink = Color(0xFF1C1B33)
-    val Muted = Color(0xFF6E7191)
-    val Surface = Color(0xFFF6F5FF)
+    private val dark get() = ThemeState.isDark
+    private val black get() = ThemeState.isDark && ThemeState.pureBlack
+
+    val Brand: Color get() = ThemeState.brand
+    val BrandDark: Color get() = lerp(Brand, Color.Black, 0.22f)
+    /** Soft tinted background for brand chips and banners. */
+    val BrandSoft: Color get() = Brand.copy(alpha = if (dark) 0.22f else 0.10f).compositeOver(Card)
+    val Accent: Color get() = if (dark) Color(0xFFFFBF3C) else Color(0xFFFFB020)
+    val AccentSoft: Color get() = if (dark) Color(0xFF3A2C10) else Color(0xFFFFF1DC)
+    val AccentText: Color get() = if (dark) Color(0xFFFFC866) else Color(0xFFB45F00)
+    val Correct: Color get() = if (dark) Color(0xFF34C98F) else Color(0xFF16A06E)
+    val Practise: Color get() = if (dark) Color(0xFFFF7D70) else Color(0xFFF2584A) // coral, not harsh red
+    val PractiseText: Color get() = if (dark) Color(0xFFFFA494) else Color(0xFFC2410C)
+    val PractiseBg: Color get() = if (dark) Color(0xFF3B201C) else Color(0xFFFFE9E6)
+    val Progress: Color get() = if (dark) Color(0xFFFFB547) else Color(0xFFF59E0B)
+    val Locked: Color get() = if (dark) Color(0xFF55555E) else Color(0xFFBDBDC7)
+    val Ink: Color get() = if (dark) Color(0xFFF2F2F4) else Color(0xFF18181C)
+    val Muted: Color get() = if (dark) Color(0xFFA0A0AB) else Color(0xFF666673)
+    /** Screen background. */
+    val Surface: Color get() = when { black -> Color.Black; dark -> Color(0xFF111113); else -> Color(0xFFF6F6F8) }
+    /** Card background. */
+    val Card: Color get() = when { black -> Color(0xFF0F0F11); dark -> Color(0xFF1B1B1F); else -> Color.White }
+    val CardHigh: Color get() = when { black -> Color(0xFF18181B); dark -> Color(0xFF242429); else -> Color(0xFFF1F1F4) }
+    val Outline: Color get() = if (dark) Color(0xFF34343B) else Color(0xFFE3E3E8)
 
     /** Stream accent colour from the admin-managed list. */
     fun stream(id: String?): Color = StreamRegistry.find(id)?.let { parseHex(it.accentColor) } ?: Brand
@@ -119,38 +135,79 @@ private val AppTypography = Typography(
     labelLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp),
 )
 
-private val LightColors = lightColorScheme(
+private fun lightScheme() = lightColorScheme(
     primary = AppColors.Brand,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE6E3FF),
+    primaryContainer = AppColors.BrandSoft,
     onPrimaryContainer = AppColors.BrandDark,
     secondary = AppColors.Accent,
+    onSecondary = Color(0xFF2B1D00),
+    secondaryContainer = AppColors.BrandSoft, // nav bar indicator, tonal buttons, chips
+    onSecondaryContainer = AppColors.Brand,
+    tertiary = AppColors.Correct,
+    onTertiary = Color.White,
+    inverseSurface = AppColors.Ink,
+    inverseOnSurface = AppColors.Card,
+    inversePrimary = AppColors.BrandSoft,
+    scrim = Color.Black,
     background = AppColors.Surface,
-    surface = Color.White,
-    surfaceContainer = Color.White,
+    onBackground = AppColors.Ink,
+    surface = AppColors.Card,
     onSurface = AppColors.Ink,
+    surfaceVariant = AppColors.CardHigh,
     onSurfaceVariant = AppColors.Muted,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = AppColors.Card,
+    surfaceContainer = AppColors.Card,
+    surfaceContainerHigh = AppColors.CardHigh,
+    surfaceContainerHighest = AppColors.Card, // filled Cards use this
+    outline = AppColors.Outline,
+    outlineVariant = AppColors.Outline,
+    error = AppColors.Practise,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF8F84FF),
+private fun darkScheme() = darkColorScheme(
+    primary = AppColors.Brand,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF2E2770),
+    primaryContainer = AppColors.BrandSoft,
+    onPrimaryContainer = AppColors.Ink,
     secondary = AppColors.Accent,
-    background = Color(0xFF0E0D1F),
-    surface = Color(0xFF1B1A33),
-    surfaceContainer = Color(0xFF1B1A33),
+    onSecondary = Color(0xFF2B1D00),
+    secondaryContainer = AppColors.BrandSoft, // nav bar indicator, tonal buttons, chips
+    onSecondaryContainer = AppColors.Brand,
+    tertiary = AppColors.Correct,
+    onTertiary = Color.White,
+    inverseSurface = AppColors.Ink,
+    inverseOnSurface = AppColors.Card,
+    inversePrimary = AppColors.BrandSoft,
+    scrim = Color.Black,
+    background = AppColors.Surface,
+    onBackground = AppColors.Ink,
+    surface = AppColors.Card,
+    onSurface = AppColors.Ink,
+    surfaceVariant = AppColors.CardHigh,
+    onSurfaceVariant = AppColors.Muted,
+    surfaceContainerLowest = AppColors.Surface,
+    surfaceContainerLow = AppColors.Card,
+    surfaceContainer = AppColors.Card,
+    surfaceContainerHigh = AppColors.CardHigh,
+    surfaceContainerHighest = AppColors.Card, // filled Cards use this
+    outline = AppColors.Outline,
+    outlineVariant = AppColors.Outline,
+    error = AppColors.Practise,
 )
 
 @Composable
 fun MebTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = if (ThemeState.isDark) darkScheme() else lightScheme(),
         typography = AppTypography,
         shapes = Shapes(
+            extraSmall = RoundedCornerShape(8.dp),
             small = RoundedCornerShape(12.dp),
             medium = RoundedCornerShape(16.dp),
-            large = RoundedCornerShape(20.dp),
+            large = RoundedCornerShape(22.dp),
+            extraLarge = RoundedCornerShape(28.dp),
         ),
         content = content,
     )

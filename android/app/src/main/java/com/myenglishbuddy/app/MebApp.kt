@@ -28,6 +28,7 @@ class MebApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.myenglishbuddy.app.ui.theme.ThemeState.init(this)
         container = AppContainer(this)
     }
 }

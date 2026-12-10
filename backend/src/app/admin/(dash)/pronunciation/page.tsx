@@ -19,8 +19,8 @@ export default async function PronunciationPage({ searchParams }: { searchParams
         {STREAMS.map((s) => <Link key={s.id} href={href(s.id, level)} className={`rounded-full px-3 py-1 text-sm transition-colors ${stream === s.id ? "bg-foreground text-background" : "border bg-card"}`}>{s.name}</Link>)}
       </div>
       <div className="mb-6 flex flex-wrap gap-2 text-sm">
-        <Link href={href(stream)} className={`rounded-full px-3 py-1 text-sm transition-colors ${!level ? "bg-primary text-white" : "border bg-card"}`}>All levels</Link>
-        {Array.from({ length: 10 }, (_, i) => i + 1).map((l) => <Link key={l} href={href(stream, l)} className={`rounded-full px-3 py-1 text-sm transition-colors ${level === l ? "bg-primary text-white" : "border bg-card"}`}>L{l}</Link>)}
+        <Link href={href(stream)} className={`rounded-full px-3 py-1 text-sm transition-colors ${!level ? "bg-primary text-primary-foreground" : "border bg-card"}`}>All levels</Link>
+        {Array.from({ length: 10 }, (_, i) => i + 1).map((l) => <Link key={l} href={href(stream, l)} className={`rounded-full px-3 py-1 text-sm transition-colors ${level === l ? "bg-primary text-primary-foreground" : "border bg-card"}`}>L{l}</Link>)}
       </div>
       <Card title="Most-misread words">
         <Table head={["#", "Word", "Times misread", "Learners", ""]} empty="No completed attempts for this filter yet."

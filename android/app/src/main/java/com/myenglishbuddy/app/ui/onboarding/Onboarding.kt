@@ -84,7 +84,7 @@ import kotlinx.coroutines.launch
 fun WelcomeScreen(onStart: () -> Unit, onHaveAccount: () -> Unit) {
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFEDEBFF), Color(0xFFF6F5FF))))
+            .background(Brush.verticalGradient(listOf(AppColors.BrandSoft, AppColors.Surface)))
             .safeDrawingPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -110,7 +110,7 @@ fun WelcomeScreen(onStart: () -> Unit, onHaveAccount: () -> Unit) {
 @Composable
 private fun Feature(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White).padding(8.dp)) {
+        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(AppColors.Card).padding(8.dp)) {
             Icon(icon, null, tint = AppColors.Brand, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.width(12.dp))

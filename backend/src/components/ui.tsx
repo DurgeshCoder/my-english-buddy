@@ -6,7 +6,6 @@ import { Badge as UiBadge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/input";
 import { Table as UiTable, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BlurText } from "@/components/bits/blur-text";
 import { CountUp } from "@/components/bits/count-up";
 import { SpotlightCard } from "@/components/bits/spotlight-card";
 import { FadeIn } from "@/components/bits/fade-in";
@@ -16,7 +15,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight"><BlurText text={title} /></h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
@@ -51,7 +50,7 @@ export function Stat({ label, value, hint, tone = "default", icon, decimals = 0,
       <SpotlightCard className="h-full">
         <div className="flex items-center justify-between">
           <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-          {icon && <div className="rounded-lg bg-primary/10 p-1.5 text-primary [&_svg]:size-4">{icon}</div>}
+          {icon && <div className="rounded-md border bg-muted/50 p-1.5 text-muted-foreground [&_svg]:size-4">{icon}</div>}
         </div>
         <div className={cn("mt-2 text-3xl font-semibold tabular-nums", toneCls)}>
           {typeof value === "number" ? <CountUp to={value} decimals={decimals} suffix={suffix} /> : value}

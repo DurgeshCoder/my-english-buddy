@@ -91,7 +91,7 @@ fun Buddy(size: Dp = 96.dp, mood: BuddyMood = BuddyMood.HAPPY, animate: Boolean 
             lineTo(w * 0.92f, h * 0.82f); quadraticTo(w * 0.72f, h * 0.74f, w * 0.5f, h * 0.86f); close()
         }
         drawPath(left, AppColors.Brand)
-        drawPath(right, Color(0xFF7366FF))
+        drawPath(right, androidx.compose.ui.graphics.lerp(AppColors.Brand, Color.White, 0.16f))
         drawLine(AppColors.BrandDark, Offset(w * 0.5f, h * 0.2f), Offset(w * 0.5f, h * 0.86f), strokeWidth = w * 0.02f)
         val eyeY = h * 0.44f
         for (x in listOf(w * 0.32f, w * 0.68f)) {
@@ -159,15 +159,15 @@ fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
 fun StreakChip(streak: Int) {
     Text(
         "🔥 $streak",
-        modifier = Modifier.clip(RoundedCornerShape(30.dp)).background(Color(0xFFFFF1DC)).padding(horizontal = 12.dp, vertical = 6.dp),
-        color = Color(0xFFB45F00), fontWeight = FontWeight.ExtraBold,
+        modifier = Modifier.clip(RoundedCornerShape(30.dp)).background(AppColors.AccentSoft).padding(horizontal = 12.dp, vertical = 6.dp),
+        color = AppColors.AccentText, fontWeight = FontWeight.ExtraBold,
     )
 }
 
 @Composable
 fun XpChip(xp: Int) {
     Row(
-        Modifier.clip(RoundedCornerShape(30.dp)).background(Color(0xFFEDEBFF)).padding(horizontal = 10.dp, vertical = 6.dp),
+        Modifier.clip(RoundedCornerShape(30.dp)).background(AppColors.BrandSoft).padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Bolt, null, tint = AppColors.Brand, modifier = Modifier.size(18.dp))

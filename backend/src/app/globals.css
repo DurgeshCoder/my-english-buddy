@@ -2,55 +2,63 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui theme tokens (new-york, v4), tuned to the app's brand violet. */
+/* shadcn/ui tokens on a neutral base: grey surfaces, near-black / near-white primary,
+   colour only where it carries meaning (charts, status, the brand mark). */
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.985 0.004 286);
-  --foreground: oklch(0.2 0.03 285);
+  --radius: 0.625rem;
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.205 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 285);
+  --card-foreground: oklch(0.205 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 285);
-  --primary: oklch(0.53 0.24 280);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.235 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.012 285);
-  --secondary-foreground: oklch(0.27 0.04 285);
-  --muted: oklch(0.965 0.008 285);
-  --muted-foreground: oklch(0.55 0.03 285);
-  --accent: oklch(0.95 0.03 285);
-  --accent-foreground: oklch(0.35 0.12 280);
-  --destructive: oklch(0.6 0.22 25);
-  --border: oklch(0.92 0.01 285);
-  --input: oklch(0.9 0.012 285);
-  --ring: oklch(0.6 0.2 280);
-  --sidebar: oklch(0.99 0.003 286);
-  --chart-1: oklch(0.53 0.24 280);
-  --chart-2: oklch(0.7 0.15 162);
-  --chart-3: oklch(0.79 0.16 75);
-  --chart-4: oklch(0.66 0.2 350);
-  --chart-5: oklch(0.7 0.13 230);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.235 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.52 0 0);
+  --accent: oklch(0.955 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.215 27);
+  --border: oklch(0.915 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.7 0 0);
+  --sidebar: oklch(0.975 0 0);
+  --brand: oklch(0.52 0.2 277);
+  --chart-1: oklch(0.52 0.2 277);
+  --chart-2: oklch(0.63 0.13 165);
+  --chart-3: oklch(0.74 0.14 70);
+  --chart-4: oklch(0.6 0.17 15);
+  --chart-5: oklch(0.6 0.02 260);
 }
 
 .dark {
-  --background: oklch(0.16 0.02 285);
-  --foreground: oklch(0.97 0.005 285);
-  --card: oklch(0.21 0.025 285);
-  --card-foreground: oklch(0.97 0.005 285);
-  --popover: oklch(0.21 0.025 285);
-  --popover-foreground: oklch(0.97 0.005 285);
-  --primary: oklch(0.68 0.19 280);
-  --primary-foreground: oklch(0.16 0.02 285);
-  --secondary: oklch(0.27 0.03 285);
-  --secondary-foreground: oklch(0.97 0.005 285);
-  --muted: oklch(0.27 0.03 285);
-  --muted-foreground: oklch(0.72 0.03 285);
-  --accent: oklch(0.3 0.05 285);
-  --accent-foreground: oklch(0.97 0.005 285);
-  --destructive: oklch(0.65 0.2 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.6 0.2 280);
-  --sidebar: oklch(0.19 0.022 285);
+  --background: oklch(0.155 0 0);
+  --foreground: oklch(0.93 0 0);
+  --card: oklch(0.19 0 0);
+  --card-foreground: oklch(0.93 0 0);
+  --popover: oklch(0.2 0 0);
+  --popover-foreground: oklch(0.93 0 0);
+  --primary: oklch(0.93 0 0);
+  --primary-foreground: oklch(0.19 0 0);
+  --secondary: oklch(0.245 0 0);
+  --secondary-foreground: oklch(0.93 0 0);
+  --muted: oklch(0.235 0 0);
+  --muted-foreground: oklch(0.66 0 0);
+  --accent: oklch(0.25 0 0);
+  --accent-foreground: oklch(0.93 0 0);
+  --destructive: oklch(0.65 0.19 25);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.55 0 0);
+  --sidebar: oklch(0.135 0 0);
+  --brand: oklch(0.7 0.14 277);
+  --chart-1: oklch(0.7 0.14 277);
+  --chart-2: oklch(0.72 0.12 165);
+  --chart-3: oklch(0.8 0.12 75);
+  --chart-4: oklch(0.7 0.14 20);
+  --chart-5: oklch(0.7 0.02 260);
 }
 
 @theme inline {
@@ -83,12 +91,13 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-brand: var(--brand);
   /* Older pages still use brand-* classes. */
-  --color-brand-50: oklch(0.97 0.02 285);
-  --color-brand-100: oklch(0.94 0.04 285);
-  --color-brand-500: oklch(0.6 0.2 280);
+  --color-brand-50: var(--muted);
+  --color-brand-100: var(--accent);
+  --color-brand-500: var(--brand);
   --color-brand-600: var(--primary);
-  --color-brand-700: oklch(0.45 0.22 280);
+  --color-brand-700: var(--primary);
   --animate-shine: shine 4s linear infinite;
   @keyframes shine {
     0% { background-position: 100%; }
@@ -98,5 +107,5 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground; font-family: var(--font-sans); }
+  body { @apply bg-background text-foreground antialiased; font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; }
 }
