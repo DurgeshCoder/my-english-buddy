@@ -1,4 +1,5 @@
 import { env } from "@/env";
+import { serviceFetch } from "@/lib/errors";
 
 /**
  * Azure AI Speech via REST.
@@ -38,7 +39,7 @@ export async function assessPronunciation(audio: ArrayBuffer, contentType: strin
     EnableMiscue: true,
   };
   const url = `https://${env.azureRegion}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=${encodeURIComponent(env.azureLanguage)}&format=detailed`;
-  const res = await fetch(url, {
+  const res = await serviceFetch("Azure Speech", url, {
     method: "POST",
     headers: {
       "Ocp-Apim-Subscription-Key": env.azureKey,
@@ -48,7 +49,6 @@ export async function assessPronunciation(audio: ArrayBuffer, contentType: strin
     },
     body: audio,
   });
-  if (!res.ok) throw new Error(`Azure assessment failed ${res.status}: ${await res.text()}`);
   const json = (await res.json()) as {
     RecognitionStatus: string;
     NBest?: Array<{
@@ -85,7 +85,7 @@ function escapeXml(s: string) {
 /** Returns audio bytes. format: "mp3" for playback, "wav" (16 kHz PCM) for timing analysis. */
 export async function synthesize(text: string, format: "mp3" | "wav", rate = "0%"): Promise<ArrayBuffer> {
   const ssml = `<speak version="1.0" xml:lang="en-IN"><voice name="${env.azureVoice}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`;
-  const res = await fetch(`https://${env.azureRegion}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+  const res = await serviceFetch("Azure Speech", `https://${env.azureRegion}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: "POST",
     headers: {
       "Ocp-Apim-Subscription-Key": env.azureKey,
@@ -95,6 +95,5 @@ export async function synthesize(text: string, format: "mp3" | "wav", rate = "0%
     },
     body: ssml,
   });
-  if (!res.ok) throw new Error(`Azure TTS failed ${res.status}: ${await res.text()}`);
   return res.arrayBuffer();
 }

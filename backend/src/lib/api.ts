@@ -1,4 +1,5 @@
 import { ZodError } from "zod";
+import { describeError } from "@/lib/errors";
 import { db, schema } from "@/db";
 import { currentUser, type SessionUser } from "@/lib/auth";
 
@@ -39,8 +40,10 @@ export function route<C = unknown>(fn: Handler<C>): Handler<C> {
     } catch (e) {
       if (e instanceof HttpError) return Response.json({ error: e.code, message: e.message }, { status: e.status });
       if (e instanceof ZodError) return Response.json({ error: "invalid_input", message: e.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") }, { status: 400 });
-      console.error(e);
-      return Response.json({ error: "server_error", message: "Something went wrong. Please try again." }, { status: 500 });
+      const d = describeError(e);
+      console.error(`[api] ${req.method} ${new URL(req.url).pathname} → ${d.status} ${d.code}: ${d.forAdmin}`);
+      if (d.code === "server_error") console.error(e);
+      return Response.json({ error: d.code, message: d.forLearner }, { status: d.status });
     }
   };
 }

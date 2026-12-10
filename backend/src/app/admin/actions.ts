@@ -1,6 +1,7 @@
 "use server";
 import { providerStatus } from "@/lib/services/pronunciation";
 import { revalidatePath } from "next/cache";
+import { describeError } from "@/lib/errors";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -88,25 +89,36 @@ export async function deletePassage(formData: FormData) {
   redirect("/admin/content");
 }
 
-export async function aiDraftPassage(streamId: string, level: number, topic: string) {
+/** Returns { error } instead of throwing so the message survives production builds. */
+export async function aiDraftPassage(streamId: string, level: number, topic: string): Promise<{ title: string; body: string } | { error: string }> {
   await requireAdmin("editor");
   const s = (await getStreams()).find((x) => x.id === streamId);
   const l = (await getLevels()).find((x) => x.level === level);
-  if (!s || !l) throw new Error("Choose a stream and level");
-  const d = await draftPassage({
-    stream: s.name, level, levelName: l.readingName, profile: l.readingProfile,
-    paragraphs: l.targetParagraphs, words: l.targetWords, wordsPerSentence: l.targetWordsPerSentence,
-    topicHint: topic || undefined,
-  });
-  return { title: d.title, body: d.paragraphs.join("\n\n") };
+  if (!s || !l) return { error: "Choose a stream and level" };
+  try {
+    const d = await draftPassage({
+      stream: s.name, level, levelName: l.readingName, profile: l.readingProfile,
+      paragraphs: l.targetParagraphs, words: l.targetWords, wordsPerSentence: l.targetWordsPerSentence,
+      topicHint: topic || undefined,
+    });
+    return { title: d.title, body: d.paragraphs.join("\n\n") };
+  } catch (e) {
+    console.error("[admin] AI draft failed", e);
+    return { error: describeError(e).forAdmin };
+  }
 }
 
-export async function makePassageAudio(formData: FormData) {
+export async function makePassageAudio(id: string): Promise<{ error?: string; paragraphs?: number }> {
   const me = await requireAdmin("editor");
-  const id = String(formData.get("id"));
-  await generatePassageAudio(id);
-  await audit(me, "passage.audio", id);
-  revalidatePath(`/admin/content/passages/${id}`);
+  try {
+    const audio = await generatePassageAudio(id);
+    await audit(me, "passage.audio", id);
+    revalidatePath(`/admin/content/passages/${id}`);
+    return { paragraphs: audio.length };
+  } catch (e) {
+    console.error("[admin] audio generation failed", e);
+    return { error: describeError(e).forAdmin };
+  }
 }
 
 // ---------- Speaking tasks ----------

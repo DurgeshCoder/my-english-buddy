@@ -1,5 +1,6 @@
 import { getAuth } from "@/lib/auth";
 import { env } from "@/env";
+import { describeError } from "@/lib/errors";
 
 /**
  * Proxies auth calls (sign-in, email OTP, sign-out, get-session, ...) to Neon Managed
@@ -19,8 +20,15 @@ async function withOrigin(req: Request): Promise<Request> {
 
 function handle(method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH") {
   return async (req: Request, ctx: Ctx) => {
-    const h = getAuth().handler();
-    return h[method](await withOrigin(req), ctx);
+    try {
+      const h = getAuth().handler();
+      return await h[method](await withOrigin(req), ctx);
+    } catch (e) {
+      const d = describeError(e);
+      console.error(`[auth] ${method} ${new URL(req.url).pathname} → ${d.status}: ${d.forAdmin}`);
+      const message = d.code === "server_error" ? "Sign-in is not working right now. Please try again." : d.forLearner;
+      return Response.json({ error: d.code, message }, { status: d.code === "server_error" ? 502 : d.status });
+    }
   };
 }
 

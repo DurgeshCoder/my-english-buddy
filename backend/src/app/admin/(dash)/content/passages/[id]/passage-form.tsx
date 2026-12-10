@@ -49,8 +49,10 @@ export function PassageForm(p: Props) {
           <button type="button" disabled={pending} className={btnSecondary}
             onClick={() => start(async () => {
               setErr(null);
-              try { const d = await aiDraftPassage(streamId, level, topic); setTitle(d.title); setBody(d.body); }
-              catch (e) { setErr(e instanceof Error ? e.message : "AI draft failed"); }
+              try {
+                const d = await aiDraftPassage(streamId, level, topic);
+                if ("error" in d) setErr(d.error); else { setTitle(d.title); setBody(d.body); }
+              } catch { setErr("AI draft failed. See the server log."); }
             })}>{pending ? "Writing…" : "✨ Draft with AI"}</button>
           <span className="text-xs text-muted-foreground">Replaces the text above. Review it before publishing.</span>
         </div>

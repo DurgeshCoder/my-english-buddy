@@ -78,6 +78,7 @@ import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import com.myenglishbuddy.app.AppContainer
 import com.myenglishbuddy.app.audio.WavRecorder
+import com.myenglishbuddy.app.data.ApiException
 import com.myenglishbuddy.app.data.LevelState
 import com.myenglishbuddy.app.data.SpeakingLevel
 import com.myenglishbuddy.app.data.SpeakingLevelsResponse
@@ -135,6 +136,7 @@ class SpeakingViewModel(private val c: AppContainer) : ViewModel() {
             if (levels.value !is UiState.Data) levels.value = UiState.Loading
             levels.value = try {
                 val res = repo.speakingLevels()
+                if (res.levels.isEmpty()) throw ApiException("Speaking levels are not set up yet. Please try again later.")
                 if (selected.value == null) select(res.currentLevel)
                 UiState.Data(res)
             } catch (e: Exception) { UiState.Error(e.friendly()) }
@@ -185,7 +187,7 @@ class SpeakingViewModel(private val c: AppContainer) : ViewModel() {
         for (i in wave.indices) wave[i] = 0f
         val level = selected.value ?: return
         viewModelScope.launch {
-            val (file, durationMs) = recorder.stop() ?: return@launch
+            val (file, durationMs) = try { recorder.stop() } catch (e: Exception) { _messages.tryEmit("Recording failed. Please try again."); null } ?: return@launch
             if (durationMs < 2000) { _messages.tryEmit("Speak for at least a few seconds, then tap stop."); file.delete(); return@launch }
             scoring.value = true
             try {

@@ -140,7 +140,7 @@ class ReadingViewModel(private val c: AppContainer, val level: Int) : ViewModel(
         levelJob?.cancel()
         for (i in levels.indices) levels[i] = 0f
         viewModelScope.launch {
-            val rec = recorder.stop() ?: return@launch
+            val rec = try { recorder.stop() } catch (e: Exception) { _messages.tryEmit("Recording failed. Please try again."); null } ?: return@launch
             val (file, durationMs) = rec
             val id = attemptId
             val p = passage

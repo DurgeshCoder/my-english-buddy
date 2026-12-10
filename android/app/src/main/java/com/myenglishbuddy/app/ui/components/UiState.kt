@@ -17,7 +17,13 @@ sealed interface UiState<out T> {
     data class Data<T>(val value: T) : UiState<T>
 }
 
-fun Throwable.friendly(): String = (this as? ApiException)?.message ?: message ?: "Something went wrong. Please try again."
+/** Text for the learner. Server messages are already written for people; anything else gets a calm default. */
+fun Throwable.friendly(): String = when (this) {
+    is ApiException -> message ?: "Something went wrong. Please try again."
+    is SecurityException -> "Microphone permission is needed to record."
+    is IllegalStateException -> if (message?.contains("Microphone", ignoreCase = true) == true) message!! else "Something went wrong. Please try again."
+    else -> "Something went wrong. Please try again."
+}
 
 /** Access the app's dependency container from a composable. */
 @Composable

@@ -46,6 +46,7 @@ class WavRecorder(private val context: Context) {
         startedAt = System.currentTimeMillis()
         rec.startRecording()
         job = scope.launch {
+          try {
             FileOutputStream(out).use { fos ->
                 fos.write(ByteArray(44)) // header placeholder
                 val buf = ShortArray(bufSize / 2)
@@ -65,6 +66,9 @@ class WavRecorder(private val context: Context) {
                     _level.value = (rms * 6).coerceIn(0.0, 1.0).toFloat()
                 }
             }
+          } catch (e: Exception) {
+            // Recorder was released while reading, or storage failed: stop quietly, stop() reports it.
+          }
         }
     }
 

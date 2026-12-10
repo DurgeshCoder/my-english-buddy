@@ -2,6 +2,7 @@ import { Activity, BookOpenCheck, Flame, GraduationCap, Mic, Trophy, UserPlus, U
 import { overview } from "@/lib/analytics";
 import { Card, PageHeader, Stat, pct } from "@/components/ui";
 import { TrendChart } from "@/components/charts";
+import { SetupCard } from "./setup-card";
 
 export default async function OverviewPage() {
   const o = await overview();
@@ -10,6 +11,7 @@ export default async function OverviewPage() {
   return (
     <>
       <PageHeader title="Overview" subtitle="Learners and practice across the app. Times are in IST." />
+      <SetupCard />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat index={0} icon={<GraduationCap />} label="Learners" value={o.learners} hint={`+${o.new7} in the last 7 days`} />
         <Stat index={1} icon={<Activity />} label="Active today" value={o.dau} hint={`${o.mau} active in the last 30 days`} />

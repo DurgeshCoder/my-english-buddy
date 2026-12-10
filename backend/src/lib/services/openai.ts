@@ -1,7 +1,8 @@
 import { env } from "@/env";
+import { serviceFetch } from "@/lib/errors";
 
 async function chatJson<T>(system: string, user: string, schemaName: string, schema: object): Promise<T> {
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const res = await serviceFetch("OpenAI", "https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.openaiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -11,7 +12,6 @@ async function chatJson<T>(system: string, user: string, schemaName: string, sch
       response_format: { type: "json_schema", json_schema: { name: schemaName, strict: true, schema } },
     }),
   });
-  if (!res.ok) throw new Error(`OpenAI error ${res.status}: ${await res.text()}`);
   const json = (await res.json()) as { choices: { message: { content: string } }[] };
   return JSON.parse(json.choices[0].message.content) as T;
 }
@@ -27,12 +27,11 @@ export async function transcribe(audio: Blob, fileName: string, bilingual: boole
       ? "Indian engineering student speaking English, Hindi or Hinglish. Write Hindi words in Roman script (e.g. 'mera naam Aarav hai')."
       : "Indian engineering student speaking English about a technical topic.",
   );
-  const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+  const res = await serviceFetch("OpenAI", "https://api.openai.com/v1/audio/transcriptions", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.openaiKey}` },
     body: form,
   });
-  if (!res.ok) throw new Error(`OpenAI transcription error ${res.status}: ${await res.text()}`);
   const json = (await res.json()) as { text: string };
   return json.text.trim();
 }

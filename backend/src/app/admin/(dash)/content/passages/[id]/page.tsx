@@ -3,8 +3,9 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireAdmin, canEdit } from "@/lib/admin";
 import { getLevels, getStreams } from "@/lib/domain/settings";
-import { deletePassage, makePassageAudio } from "@/app/admin/actions";
-import { Card, PageHeader, btnDanger, btnSecondary } from "@/components/ui";
+import { deletePassage } from "@/app/admin/actions";
+import { AudioButton } from "./audio-button";
+import { Card, PageHeader, btnDanger } from "@/components/ui";
 import { PassageForm } from "./passage-form";
 import { withAudioUrls } from "@/lib/domain/passage-audio";
 
@@ -36,7 +37,7 @@ export default async function PassagePage({ params, searchParams }: { params: Pr
                   <div key={i}><div className="mb-1 text-xs text-muted-foreground">Paragraph {i + 1} · {a.timings.length} word timings</div><audio controls src={a.url} className="w-full" /></div>
                 ))}</div>
               ) : <p className="text-sm text-muted-foreground">Not generated yet. It is also created automatically the first time a learner opens the passage.</p>}
-              {editable && <form action={makePassageAudio} className="mt-3"><input type="hidden" name="id" value={id} /><button className={btnSecondary}>{p!.audio ? "Regenerate audio" : "Generate audio"}</button></form>}
+              {editable && <AudioButton id={id} again={Boolean(p!.audio)} />}
             </Card>
             {editable && (
               <Card title="Delete">

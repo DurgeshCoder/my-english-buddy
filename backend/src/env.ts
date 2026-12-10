@@ -1,10 +1,12 @@
 // Central place to read environment variables. Values are read lazily so the
 // app can build without secrets; a missing value fails only where it is used.
+import { ConfigError } from "@/lib/errors";
+
 function read(name: string, fallback?: string): string {
   const v = process.env[name];
   if (v === undefined || v === "") {
     if (fallback !== undefined) return fallback;
-    throw new Error(`Missing environment variable ${name}. See .env.example`);
+    throw new ConfigError(name);
   }
   return v;
 }
@@ -39,6 +41,7 @@ export const env = {
   get azureLanguage() { return read("AZURE_SPEECH_LANGUAGE", "en-IN"); },
   get azureVoice() { return read("AZURE_TTS_VOICE", "en-IN-NeerjaNeural"); },
   get hasAzure() { return Boolean(process.env.AZURE_SPEECH_KEY); },
+  get hasOpenAI() { return Boolean(process.env.OPENAI_API_KEY); },
 
   // ---- SpeechSuper (pronunciation scoring, optional) ----
   get speechsuperAppKey() { return read("SPEECHSUPER_APP_KEY"); },

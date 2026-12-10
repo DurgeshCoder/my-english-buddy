@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { env } from "@/env";
+import { ServiceError, serviceFetch } from "@/lib/errors";
 import type { AssessmentResult, AzureWord } from "./azure-speech";
 
 /**
@@ -64,11 +65,10 @@ export async function assessWithSpeechSuper(audio: ArrayBuffer, referenceText: s
   const form = new FormData();
   form.append("text", JSON.stringify(params));
   form.append("audio", new Blob([audio], { type: "audio/wav" }), "audio.wav");
-  const res = await fetch(`${HOST}/${CORE}`, { method: "POST", headers: { "Request-Index": "0" }, body: form });
-  if (!res.ok) throw new Error(`SpeechSuper failed ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const res = await serviceFetch("SpeechSuper", `${HOST}/${CORE}`, { method: "POST", headers: { "Request-Index": "0" }, body: form });
   const json = (await res.json()) as SsResponse;
   if (json.error || json.errId || json.errorId) {
-    throw new Error(`SpeechSuper error ${json.errId ?? json.errorId ?? ""}: ${json.error ?? "unknown"}`);
+    throw new ServiceError("SpeechSuper", 400, `${json.errId ?? json.errorId ?? ""} ${json.error ?? "unknown"}`);
   }
   const r = json.result;
   if (!r) return { recognized: "", words: [], accuracy: null, fluency: null, completeness: 0 };

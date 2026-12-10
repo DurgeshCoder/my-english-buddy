@@ -1,4 +1,5 @@
 import { env } from "@/env";
+import { ConfigError } from "@/lib/errors";
 import { getSettings, type ScoringProviderId } from "@/lib/domain/settings";
 import { assessPronunciation as azureAssess, type AssessmentResult } from "./azure-speech";
 import { assessWithSpeechSuper } from "./speechsuper";
@@ -45,7 +46,7 @@ export async function scoreRecording(wav16k: ArrayBuffer, referenceText: string,
   const { scoringProvider } = await getSettings();
   const provider = PROVIDERS.find((p) => p.id === scoringProvider) ?? PROVIDERS[0];
   if (!provider.configured()) {
-    throw new Error(`${provider.name} is selected for scoring but its keys are missing (${provider.envKeys.join(", ")}).`);
+    throw new ConfigError(provider.envKeys[0]);
   }
   const result = await provider.assess(wav16k, referenceText, userId);
   return { result, provider: provider.id };

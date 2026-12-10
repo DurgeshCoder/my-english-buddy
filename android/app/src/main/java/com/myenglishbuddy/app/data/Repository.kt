@@ -1,5 +1,6 @@
 package com.myenglishbuddy.app.data
 
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -10,6 +11,15 @@ import java.net.URLEncoder
 
 /** All calls to the backend in one place. */
 class Repository(private val api: ApiClient, private val session: SessionStore) {
+
+    /** Parses a response; an unexpected shape becomes a friendly ApiException instead of a crash. */
+    private inline fun <reified T> decode(text: String): T = try {
+        json.decodeFromString<T>(text)
+    } catch (e: SerializationException) {
+        throw ApiException("The app couldn't read the server's reply. Please update the app or try again.", "bad_response")
+    } catch (e: IllegalArgumentException) {
+        throw ApiException("The app couldn't read the server's reply. Please update the app or try again.", "bad_response")
+    }
 
     // ---------- Auth (Neon Managed Better Auth, proxied by the backend under /api/auth) ----------
     // The session is set as cookies by these calls; SessionStore keeps them.
@@ -50,9 +60,9 @@ class Repository(private val api: ApiClient, private val session: SessionStore) 
     // ---------- Learner ----------
 
     /** Public: active streams and pricing (works before sign-in). */
-    suspend fun catalog(): CatalogResponse = json.decodeFromString(api.get("/api/v1/catalog"))
+    suspend fun catalog(): CatalogResponse = decode(api.get("/api/v1/catalog"))
 
-    suspend fun me(): MeResponse = json.decodeFromString(api.get("/api/v1/me"))
+    suspend fun me(): MeResponse = decode(api.get("/api/v1/me"))
 
     suspend fun updateProfile(streamId: String? = null, name: String? = null, dailyGoal: Int? = null) {
         val body: JsonObject = buildJsonObject {
@@ -63,12 +73,12 @@ class Repository(private val api: ApiClient, private val session: SessionStore) 
         api.patch("/api/v1/me", body.toString())
     }
 
-    suspend fun home(): HomeResponse = json.decodeFromString(api.get("/api/v1/home"))
+    suspend fun home(): HomeResponse = decode(api.get("/api/v1/home"))
 
-    suspend fun progress(): ProgressResponse = json.decodeFromString(api.get("/api/v1/progress"))
+    suspend fun progress(): ProgressResponse = decode(api.get("/api/v1/progress"))
 
     suspend fun wordAudio(word: String): String =
-        json.decodeFromString<WordAudioResponse>(api.get("/api/v1/words/audio?word=" + URLEncoder.encode(word, "UTF-8"))).url
+        decode<WordAudioResponse>(api.get("/api/v1/words/audio?word=" + URLEncoder.encode(word, "UTF-8"))).url
 
     suspend fun track(name: String) {
         runCatching {
@@ -80,25 +90,25 @@ class Repository(private val api: ApiClient, private val session: SessionStore) 
 
     // ---------- Reading ----------
 
-    suspend fun passage(level: Int): PassageResponse = json.decodeFromString(api.get("/api/v1/reading/$level"))
+    suspend fun passage(level: Int): PassageResponse = decode(api.get("/api/v1/reading/$level"))
 
     suspend fun startReading(level: Int): String =
-        json.decodeFromString<StartAttemptResponse>(api.post("/api/v1/reading/attempts", buildJsonObject { put("level", level) }.toString())).attemptId
+        decode<StartAttemptResponse>(api.post("/api/v1/reading/attempts", buildJsonObject { put("level", level) }.toString())).attemptId
 
     suspend fun scoreParagraph(attemptId: String, index: Int, wav: File): ParagraphResult =
-        json.decodeFromString<ParagraphScoreResponse>(api.upload("/api/v1/reading/attempts/$attemptId/paragraphs/$index", wav)).paragraph
+        decode<ParagraphScoreResponse>(api.upload("/api/v1/reading/attempts/$attemptId/paragraphs/$index", wav)).paragraph
 
     suspend fun completeReading(attemptId: String): ReadingResult =
-        json.decodeFromString(api.post("/api/v1/reading/attempts/$attemptId/complete"))
+        decode(api.post("/api/v1/reading/attempts/$attemptId/complete"))
 
     // ---------- Speaking ----------
 
-    suspend fun speakingLevels(): SpeakingLevelsResponse = json.decodeFromString(api.get("/api/v1/speaking"))
+    suspend fun speakingLevels(): SpeakingLevelsResponse = decode(api.get("/api/v1/speaking"))
 
-    suspend fun speakingTask(level: Int): SpeakingTaskResponse = json.decodeFromString(api.get("/api/v1/speaking/$level"))
+    suspend fun speakingTask(level: Int): SpeakingTaskResponse = decode(api.get("/api/v1/speaking/$level"))
 
     suspend fun submitSpeaking(level: Int, prompt: String, wav: File, durationSec: Double): SpeakingResult =
-        json.decodeFromString(
+        decode(
             api.upload("/api/v1/speaking/$level/attempts", wav, mapOf("prompt" to prompt, "durationSec" to "%.1f".format(durationSec)))
         )
 }

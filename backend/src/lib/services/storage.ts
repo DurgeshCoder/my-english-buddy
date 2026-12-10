@@ -3,6 +3,15 @@ import crypto from "node:crypto";
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env } from "@/env";
+import { ServiceError } from "@/lib/errors";
+
+async function s3Send<T>(run: () => Promise<T>): Promise<T> {
+  try { return await run(); } catch (e) {
+    const err = e as { $metadata?: { httpStatusCode?: number }; name?: string; message?: string; code?: string };
+    if (err?.name === "ConfigError") throw e;
+    throw new ServiceError("Storage", err?.$metadata?.httpStatusCode ?? 0, `${err?.name ?? ""} ${err?.message ?? err?.code ?? ""}`.trim());
+  }
+}
 
 /**
  * Neon Object Storage (S3-compatible, path-style).
@@ -29,9 +38,9 @@ function safeName(name: string) {
 /** Uploads bytes and returns the object key. */
 export async function putObject(folder: string, fileName: string, body: Uint8Array | Buffer, contentType: string, cacheSeconds = 31_536_000) {
   const key = `${folder.replace(/^\/+|\/+$/g, "")}/${crypto.randomUUID().slice(0, 8)}-${safeName(fileName)}`;
-  await s3().send(new PutObjectCommand({
+  await s3Send(() => s3().send(new PutObjectCommand({
     Bucket: env.s3Bucket, Key: key, Body: body, ContentType: contentType, CacheControl: `public, max-age=${cacheSeconds}`,
-  }));
+  })));
   return key;
 }
 
@@ -41,7 +50,7 @@ export async function putBlob(folder: string, fileName: string, blob: Blob) {
 
 export async function deleteObject(key: string) {
   if (!key || /^https?:\/\//.test(key)) return;
-  await s3().send(new DeleteObjectCommand({ Bucket: env.s3Bucket, Key: key }));
+  await s3Send(() => s3().send(new DeleteObjectCommand({ Bucket: env.s3Bucket, Key: key })));
 }
 
 /** URL the app or browser can open. Full URLs saved earlier are returned unchanged. */

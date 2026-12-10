@@ -140,7 +140,7 @@ fun HomeScreen(onRead: (Int) -> Unit, onSpeak: () -> Unit) {
                 val streamId = h.profile.streamId ?: "cs"
                 LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     item { Header(me?.user?.name, me?.user?.isGuest == true, h.profile.streakCount, h.profile.xp) }
-                    item { HeroCard(h, streamId, onRead = { open(h.levels[h.readingCurrentLevel - 1]) }, onSpeak = onSpeak) }
+                    item { HeroCard(h, streamId, onRead = { h.levels.getOrNull(h.readingCurrentLevel - 1)?.let { open(it) } }, onSpeak = onSpeak) }
                     item {
                         LazyRow(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(StreamRegistry.streams.map { it.id to it.name }) { (id, name) ->
