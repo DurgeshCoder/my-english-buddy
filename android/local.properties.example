@@ -1,0 +1,5 @@
+# Copy to local.properties (Android Studio also adds sdk.dir here automatically).
+# Backend URL: 10.0.2.2 = your computer's localhost from the Android emulator.
+API_BASE_URL=http://10.0.2.2:3000
+# The *Web application* OAuth client ID (same as GOOGLE_CLIENT_ID in backend/.env). Leave empty to hide Google sign-in.
+GOOGLE_SERVER_CLIENT_ID=
