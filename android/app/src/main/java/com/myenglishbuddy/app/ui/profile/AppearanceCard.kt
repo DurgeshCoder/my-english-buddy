@@ -60,7 +60,7 @@ fun AppearanceCard() {
                 ThemeMode.entries.forEachIndexed { i, m ->
                     SegmentedButton(
                         selected = ThemeState.mode == m,
-                        onClick = { ThemeState.setMode(m) },
+                        onClick = { ThemeState.chooseMode(m) },
                         shape = SegmentedButtonDefaults.itemShape(i, ThemeMode.entries.size),
                         icon = {
                             Icon(
@@ -85,7 +85,7 @@ fun AppearanceCard() {
             ) {
                 AccentTheme.entries.forEach { a ->
                     val selected = !ThemeState.dynamicColor && ThemeState.accent == a
-                    Swatch(a.label, if (ThemeState.isDark) a.dark else a.light, selected) { ThemeState.setAccent(a) }
+                    Swatch(a.label, if (ThemeState.isDark) a.dark else a.light, selected) { ThemeState.chooseAccent(a) }
                 }
             }
 
@@ -96,7 +96,7 @@ fun AppearanceCard() {
                     title = "Wallpaper colours",
                     subtitle = "Use your phone's Material You colour",
                     checked = ThemeState.dynamicColor,
-                    onChange = { ThemeState.setDynamicColor(it) },
+                    onChange = { ThemeState.chooseDynamicColor(it) },
                 )
             }
             HorizontalDivider()
@@ -105,7 +105,7 @@ fun AppearanceCard() {
                 subtitle = if (ThemeState.isDark) "Darker screens, saves battery on AMOLED phones" else "Works when the dark theme is on",
                 checked = ThemeState.pureBlack,
                 enabled = ThemeState.isDark,
-                onChange = { ThemeState.setPureBlack(it) },
+                onChange = { ThemeState.choosePureBlack(it) },
             )
         }
     }

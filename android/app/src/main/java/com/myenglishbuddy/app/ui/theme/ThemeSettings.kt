@@ -70,14 +70,14 @@ object ThemeState {
     fun isNight(context: Context) =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    fun setMode(v: ThemeMode) { mode = v; prefs?.edit()?.putString("mode", v.name)?.apply() }
-    fun setAccent(v: AccentTheme) {
+    fun chooseMode(v: ThemeMode) { mode = v; prefs?.edit()?.putString("mode", v.name)?.apply() }
+    fun chooseAccent(v: AccentTheme) {
         accent = v
-        if (dynamicColor) setDynamicColor(false)
+        if (dynamicColor) chooseDynamicColor(false)
         prefs?.edit()?.putString("accent", v.name)?.apply()
     }
-    fun setPureBlack(v: Boolean) { pureBlack = v; prefs?.edit()?.putBoolean("pure_black", v)?.apply() }
-    fun setDynamicColor(v: Boolean) {
+    fun choosePureBlack(v: Boolean) { pureBlack = v; prefs?.edit()?.putBoolean("pure_black", v)?.apply() }
+    fun chooseDynamicColor(v: Boolean) {
         dynamicColor = v && dynamicAvailable && dynamicBrand != null
         prefs?.edit()?.putBoolean("dynamic", dynamicColor)?.apply()
     }
