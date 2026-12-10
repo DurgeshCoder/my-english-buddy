@@ -96,3 +96,9 @@ This code was written without an Android SDK or Gradle available to me, so it ha
 ## 6. Running costs to watch
 
 Neon (database, auth, storage) has a free allowance that covers early testing; check Neon pricing for Auth MAU and storage limits. The services that bill per use are **Azure Speech** (per hour of audio scored and per character of speech generated) and **OpenAI** (per minute transcribed and per token graded). Check both pricing pages and set spending alerts before launch.
+
+### Pronunciation scoring provider (Azure or SpeechSuper)
+Reading scores can come from **Azure** (default) or **SpeechSuper**. Pick one in Admin → Settings → App settings → *Reading pronunciation scoring*; it applies to new recordings and each paragraph result records which provider scored it (`scoredBy`).
+- SpeechSuper keys: speechsuper.com → Contact us. Add `SPEECHSUPER_APP_KEY` and `SPEECHSUPER_SECRET_KEY` to `backend/.env` and restart. The admin page refuses to switch to a provider whose keys are missing.
+- Passage read-aloud audio and its word timings still use Azure.
+- Adding another provider later: write an adapter in `src/lib/services/` that returns `AssessmentResult`, then add it to `PROVIDERS` in `src/lib/services/pronunciation.ts`.

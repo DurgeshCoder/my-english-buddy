@@ -9,7 +9,10 @@ export type AppSettings = {
   monthlyPriceInr: number;
   defaultDailyGoal: number; // practice sessions per day for new learners
   storeRecordings: boolean; // keep learner recordings in object storage
+  scoringProvider: ScoringProviderId; // who scores reading pronunciation
 };
+
+export type ScoringProviderId = "azure" | "speechsuper";
 
 const DEFAULTS: AppSettings = {
   freeLevels: Number(process.env.FREE_LEVELS ?? 3),
@@ -18,6 +21,7 @@ const DEFAULTS: AppSettings = {
   monthlyPriceInr: 99,
   defaultDailyGoal: 2,
   storeRecordings: process.env.STORE_RECORDINGS === "true",
+  scoringProvider: process.env.SCORING_PROVIDER === "speechsuper" ? "speechsuper" : "azure",
 };
 
 let cache: { at: number; value: AppSettings } | null = null;

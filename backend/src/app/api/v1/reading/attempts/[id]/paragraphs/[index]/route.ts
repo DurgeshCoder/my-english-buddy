@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getSettings } from "@/lib/domain/settings";
 import { route, requireUser, HttpError } from "@/lib/api";
-import { assessPronunciation } from "@/lib/services/azure-speech";
+import { scoreRecording } from "@/lib/services/pronunciation";
 import { putObject } from "@/lib/services/storage";
 import { scoreParagraph } from "@/lib/domain/reading";
 
@@ -29,7 +29,7 @@ export const POST = route(async (req, ctx: { params: Promise<{ id: string; index
   if (file.size > 4_000_000) throw new HttpError(413, "Recording is too long. Read one paragraph at a time.", "too_long");
   const bytes = await file.arrayBuffer();
 
-  const assessment = await assessPronunciation(bytes, "audio/wav; codecs=audio/pcm; samplerate=16000", passage.paragraphs[index]);
+  const { result: assessment, provider } = await scoreRecording(bytes, passage.paragraphs[index], user.id);
   if (!assessment.words.length) {
     throw new HttpError(422, "We couldn't hear you clearly. Move to a quieter place and read again.", "no_speech");
   }
@@ -41,7 +41,7 @@ export const POST = route(async (req, ctx: { params: Promise<{ id: string; index
     } catch (e) { console.error("recording upload failed", e); }
   }
 
-  const result = scoreParagraph(index, passage.paragraphs[index], assessment, audioUrl);
+  const result = { ...scoreParagraph(index, passage.paragraphs[index], assessment, audioUrl), scoredBy: provider };
   const others = attempt.paragraphResults.filter((r) => r.index !== index);
   const paragraphResults = [...others, result].sort((a, b) => a.index - b.index);
   await db.update(schema.readingAttempts).set({ paragraphResults }).where(eq(schema.readingAttempts.id, id));

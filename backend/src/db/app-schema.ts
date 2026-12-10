@@ -97,6 +97,8 @@ export type ParagraphResult = {
   fluency: number | null;
   completeness: number | null;
   audioUrl: string | null;
+  /** Which provider scored it (azure | speechsuper); missing on older attempts. */
+  scoredBy?: string;
 };
 
 export const readingAttempts = pgTable("reading_attempts", {

@@ -1,4 +1,5 @@
 "use server";
+import { providerStatus } from "@/lib/services/pronunciation";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
@@ -245,6 +246,7 @@ const SettingsInput = z.object({
   defaultDailyGoal: z.coerce.number().int().min(1).max(10),
   unlockAllLevels: z.string().optional(),
   storeRecordings: z.string().optional(),
+  scoringProvider: z.enum(["azure", "speechsuper"]),
 });
 
 export async function saveAppSettings(formData: FormData) {
@@ -253,7 +255,12 @@ export async function saveAppSettings(formData: FormData) {
   const patch: Partial<AppSettings> = {
     freeLevels: v.freeLevels, levelPriceInr: v.levelPriceInr, monthlyPriceInr: v.monthlyPriceInr, defaultDailyGoal: v.defaultDailyGoal,
     unlockAllLevels: v.unlockAllLevels === "on", storeRecordings: v.storeRecordings === "on",
+    scoringProvider: v.scoringProvider,
   };
+  const provider = providerStatus().find((p) => p.id === v.scoringProvider)!;
+  if (!provider.configured) {
+    throw new Error(`Add ${provider.envKeys.join(" and ")} to backend/.env and restart the server before switching to ${provider.name}.`);
+  }
   await saveSettings(patch, me.email);
   await audit(me, "settings.update", null, patch);
   revalidatePath("/admin/settings/app");

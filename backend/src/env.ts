@@ -38,6 +38,12 @@ export const env = {
   get azureRegion() { return read("AZURE_SPEECH_REGION", "centralindia"); },
   get azureLanguage() { return read("AZURE_SPEECH_LANGUAGE", "en-IN"); },
   get azureVoice() { return read("AZURE_TTS_VOICE", "en-IN-NeerjaNeural"); },
+  get hasAzure() { return Boolean(process.env.AZURE_SPEECH_KEY); },
+
+  // ---- SpeechSuper (pronunciation scoring, optional) ----
+  get speechsuperAppKey() { return read("SPEECHSUPER_APP_KEY"); },
+  get speechsuperSecretKey() { return read("SPEECHSUPER_SECRET_KEY"); },
+  get hasSpeechSuper() { return Boolean(process.env.SPEECHSUPER_APP_KEY && process.env.SPEECHSUPER_SECRET_KEY); },
 
   // ---- OpenAI ----
   get openaiKey() { return read("OPENAI_API_KEY"); },

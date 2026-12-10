@@ -1,11 +1,37 @@
 "use client";
 import { useState } from "react";
-import { Loader2, Save } from "lucide-react";
+import { CheckCircle2, KeyRound, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { saveAppSettings } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import type { AppSettings } from "@/lib/domain/settings";
+
+type ProviderInfo = { id: string; name: string; description: string; envKeys: string[]; configured: boolean };
+
+function ProviderPicker({ providers, defaultValue }: { providers: ProviderInfo[]; defaultValue: string }) {
+  const [value, setValue] = useState(defaultValue);
+  return (
+    <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Pronunciation scoring provider">
+      {providers.map((p) => {
+        const on = value === p.id;
+        return (
+          <label key={p.id} className={`relative flex cursor-pointer flex-col gap-2 rounded-xl border p-4 transition-all ${on ? "border-primary bg-primary/5 ring-2 ring-primary/30" : "hover:bg-muted/40"}`}>
+            <input type="radio" name="scoringProvider" value={p.id} checked={on} onChange={() => setValue(p.id)} className="sr-only" />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold">{p.name}</span>
+              {p.configured
+                ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="size-3" /> Keys added</span>
+                : <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400"><KeyRound className="size-3" /> Keys missing</span>}
+            </div>
+            <p className="text-xs text-muted-foreground">{p.description}</p>
+            {!p.configured && <p className="text-[11px] text-muted-foreground">Add {p.envKeys.map((k, i) => <span key={k}>{i ? " and " : ""}<code className="rounded bg-muted px-1">{k}</code></span>)} to backend/.env, then restart.</p>}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
 
 function Toggle({ name, label, hint, defaultChecked }: { name: string; label: string; hint: string; defaultChecked: boolean }) {
   const [on, setOn] = useState(defaultChecked);
@@ -23,7 +49,7 @@ function Toggle({ name, label, hint, defaultChecked }: { name: string; label: st
   );
 }
 
-export function SettingsForm({ s }: { s: AppSettings }) {
+export function SettingsForm({ s, providers }: { s: AppSettings; providers: ProviderInfo[] }) {
   const [busy, setBusy] = useState(false);
   return (
     <form className="space-y-6" action={async (fd) => {
@@ -44,6 +70,13 @@ export function SettingsForm({ s }: { s: AppSettings }) {
       <section className="grid gap-3">
         <Toggle name="unlockAllLevels" defaultChecked={s.unlockAllLevels} label="Unlock all levels for everyone" hint="For testing or a free trial period. Turn off before launch." />
         <Toggle name="storeRecordings" defaultChecked={s.storeRecordings} label="Keep learner recordings" hint="Saves each recording to Neon Object Storage. Uses storage space." />
+      </section>
+      <section className="space-y-3">
+        <div>
+          <div className="text-sm font-medium">Reading pronunciation scoring</div>
+          <p className="mt-0.5 text-xs text-muted-foreground">Scores each word a learner reads aloud. Applies to new recordings; past scores stay as they were. Passage read-aloud audio still uses Azure.</p>
+        </div>
+        <ProviderPicker providers={providers} defaultValue={s.scoringProvider} />
       </section>
       <div className="flex justify-end"><Button disabled={busy}>{busy ? <Loader2 className="animate-spin" /> : <Save />} Save settings</Button></div>
     </form>
