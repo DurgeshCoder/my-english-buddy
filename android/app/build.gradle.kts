@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -8,7 +10,7 @@ plugins {
 // Set these in local.properties (not committed) or pass -P on the command line:
 //   API_BASE_URL=http://10.0.2.2:3000
 //   GOOGLE_SERVER_CLIENT_ID=xxxx.apps.googleusercontent.com   (the *Web* OAuth client ID)
-val localProps = java.util.Properties().apply {
+val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
